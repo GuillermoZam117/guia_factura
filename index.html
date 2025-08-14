@@ -1,0 +1,1347 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Guía de Usuario - Facturación SambaPOS</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/material-icons@1.13.12/iconfont/material-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --sidebar: #1e293b;
+            --sidebar-accent: #334155;
+            --primary: #3b82f6;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --topbar: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            transition: margin-left 0.3s ease;
+        }
+
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--topbar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 0 20px;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .search-container {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-container.expanded {
+            width: 400px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 8px 40px 8px 36px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-container input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1001;
+            display: none;
+        }
+
+        .search-result-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.2s;
+        }
+
+        .search-result-item:hover {
+            background-color: #f8fafc;
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-title {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .search-result-preview {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 4px;
+            display: none;
+        }
+
+        .search-clear-btn:hover {
+            color: var(--text);
+        }
+
+        .search-highlight {
+            background-color: #fef3c7;
+            color: #92400e;
+            padding: 1px 2px;
+            border-radius: 2px;
+        }
+
+        .filter-hidden {
+            display: none !important;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--muted);
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            width: 60px;
+            height: calc(100vh - 60px);
+            background: var(--sidebar);
+            color: white;
+            transform: translateX(0);
+            overflow-y: auto;
+            z-index: 999;
+            transition: width 0.3s ease;
+            scrollbar-width: none;
+            /* Firefox */
+            -ms-overflow-style: none;
+            /* IE and Edge */
+        }
+
+        /* Ocultar scroll completamente */
+        .sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sidebar.expanded {
+            width: 280px;
+        }
+
+        .sidebar-content {
+            padding: 24px 20px;
+            white-space: nowrap;
+        }
+
+        .sidebar:not(.expanded) .sidebar-content {
+            padding: 20px 0;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sidebar h1 {
+            font-size: 18px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            justify-content: flex-start;
+        }
+
+        .sidebar:not(.expanded) h1 {
+            justify-content: center;
+            gap: 0;
+        }
+
+        .sidebar h1 .title-text {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            line-height: 1.2;
+            font-size: 14px;
+        }
+
+        .sidebar.expanded h1 .title-text {
+            opacity: 1;
+        }
+
+        .sidebar:not(.expanded) h1 .title-text {
+            display: none;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+        }
+
+        .sidebar:not(.expanded) .logo {
+            width: 36px;
+            height: 36px;
+        }
+
+        .nav-section {
+            margin-bottom: 32px;
+        }
+
+        .sidebar:not(.expanded) .nav-section {
+            margin-bottom: 16px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-list li {
+            margin-bottom: 4px;
+        }
+
+        .sidebar:not(.expanded) .nav-list li {
+            margin-bottom: 2px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.expanded .nav-title {
+            opacity: 1;
+        }
+
+        .sidebar:not(.expanded) .nav-title {
+            display: none;
+        }
+
+        .footer-contact {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--sidebar-accent);
+            text-align: center;
+        }
+
+        .sidebar:not(.expanded) .footer-contact {
+            margin-top: 20px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .whatsapp-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #10b981;
+            text-decoration: none;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .whatsapp-link:hover {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .nav-list a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #e2e8f0;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+            overflow: hidden;
+            justify-content: flex-start;
+        }
+
+        .sidebar:not(.expanded) .nav-list a {
+            padding: 8px !important;
+            justify-content: center !important;
+            margin: 2px auto !important;
+            width: 44px !important;
+            height: 44px !important;
+            border-radius: 8px;
+            display: flex !important;
+            align-items: center !important;
+            text-align: center;
+            overflow: visible !important;
+        }
+
+        .nav-list a .icon {
+            min-width: 32px;
+            text-align: center;
+            font-size: 20px;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Material Icons';
+            font-weight: normal;
+            font-style: normal;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            font-feature-settings: 'liga';
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .sidebar:not(.expanded) .nav-list a .icon {
+            min-width: 24px !important;
+            font-size: 20px !important;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            display: flex !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .nav-list a .text {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar.expanded .nav-list a .text {
+            opacity: 1;
+        }
+
+        .sidebar:not(.expanded) .nav-list a .text {
+            display: none;
+        }
+
+        .nav-list a:hover,
+        .nav-list a.active {
+            background: var(--sidebar-accent);
+            color: white;
+        }
+
+        main {
+            margin-top: 60px;
+            margin-left: 60px;
+            padding: 20px;
+            line-height: 1.6;
+            transition: margin-left 0.3s ease;
+            max-width: calc(100vw - 60px);
+            min-height: calc(100vh - 60px);
+        }
+
+        .sidebar.expanded~main {
+            margin-left: 280px;
+            max-width: calc(100vw - 280px);
+        }
+
+        .content-section {
+            margin-bottom: 60px;
+            max-width: 100%;
+            width: 100%;
+        }
+
+        /* Responsive design para mobile */
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 0 16px;
+                flex-direction: column;
+                height: auto;
+                min-height: 60px;
+                gap: 8px;
+            }
+
+            .topbar-left,
+            .topbar-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .search-container {
+                width: 100%;
+            }
+
+            .sidebar {
+                width: 0;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.expanded {
+                width: 280px;
+                transform: translateX(0);
+            }
+
+            main {
+                margin-left: 0;
+                max-width: 100vw;
+                padding: 16px;
+                margin-top: 80px;
+            }
+
+            .sidebar.expanded~main {
+                margin-left: 0;
+                max-width: 100vw;
+            }
+
+            .content-section h2 {
+                font-size: 24px;
+            }
+
+            .step-guide {
+                padding: 16px;
+            }
+        }
+
+        .content-section h2 {
+            font-size: 28px;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .content-section h3 {
+            font-size: 20px;
+            margin: 24px 0 12px;
+            color: var(--text);
+        }
+
+        .content-section p {
+            margin-bottom: 16px;
+            font-size: 16px;
+            color: var(--muted);
+        }
+
+        .step-guide {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            margin: 20px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .step-guide h4 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .step-list {
+            list-style: none;
+            counter-reset: step;
+        }
+
+        .step-list li {
+            counter-increment: step;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 8px 0;
+        }
+
+        .step-list li::before {
+            content: counter(step);
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .image-demo {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .image-demo img {
+            max-width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-caption {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .callout {
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .callout.tip {
+            background: #f0f9ff;
+            border-left-color: #0ea5e9;
+        }
+
+        .callout.warning {
+            background: #fffbeb;
+            border-left-color: #f59e0b;
+        }
+
+        .callout.info {
+            background: #f0fdf4;
+            border-left-color: #10b981;
+        }
+
+        .filter-hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            body.sidebar-open {
+                margin-left: 0;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            main {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="menu-btn" onclick="toggleSidebar()"> Menú</button>
+        </div>
+        <div class="topbar-right">
+            <div class="search-container">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input id="searchInput" type="text" placeholder="Buscar en la guía..." />
+                <button class="search-clear-btn" id="searchClear" onclick="clearSearch()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+        </div>
+    </div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <h1>
+                <img src="imagenes/logo.png" alt="Logo" class="logo" />
+                <span class="title-text">Guía<br>Facturación SambaPOS</span>
+            </h1>
+            <div class="nav-section">
+                <div class="nav-title">Primeros Pasos</div>
+                <ul class="nav-list">
+                    <li><a href="#inicio" class="nav-link"><span class="material-icons icon">home</span><span
+                                class="text">Introducción</span></a></li>
+                    <li><a href="#login"><span class="material-icons icon">login</span><span class="text">Iniciar
+                                Sesión</span></a></li>
+                    <li><a href="#dashboard"><span class="material-icons icon">dashboard</span><span
+                                class="text">Dashboard</span></a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Facturación</div>
+                <ul class="nav-list">
+                    <li><a href="#tickets"><span class="material-icons icon">confirmation_number</span><span
+                                class="text">Tickets</span></a></li>
+                    <li><a href="#crear-cfdi"><span class="material-icons icon">receipt_long</span><span
+                                class="text">CFDI desde
+                                Ticket</span></a></li>
+                    <li><a href="#factura-rapida"><span class="material-icons icon">flash_on</span><span
+                                class="text">Factura
+                                Rápida</span></a></li>
+                    <li><a href="#facturas"><span class="material-icons icon">description</span><span class="text">Ver
+                                Facturas</span></a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Administración</div>
+                <ul class="nav-list">
+                    <li><a href="#clientes"><span class="material-icons icon">people</span><span
+                                class="text">Clientes</span></a></li>
+                    <li><a href="#usuarios"><span class="material-icons icon">person</span><span
+                                class="text">Usuarios</span></a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Operaciones</div>
+                <ul class="nav-list">
+                    <li><a href="#cancelar"><span class="material-icons icon">cancel</span><span
+                                class="text">Cancelar</span></a></li>
+                    <li><a href="#envio"><span class="material-icons icon">email</span><span class="text">Enviar
+                                Email</span></a></li>
+                    <li><a href="#descargas"><span class="material-icons icon">download</span><span
+                                class="text">Descargas</span></a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Kiosko</div>
+                <ul class="nav-list">
+                    <li><a href="#kiosko"><span class="material-icons icon">store</span><span class="text">Uso del
+                                Kiosko</span></a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Ayuda</div>
+                <ul class="nav-list">
+                    <li><a href="#problemas"><span class="material-icons icon">help</span><span
+                                class="text">Problemas</span></a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <div style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;">¿Necesitas ayuda?</div>
+                <a href="https://wa.me/+523122707994" target="_blank" class="whatsapp-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488" />
+                    </svg>
+                    312707994
+                </a>
+                <div style="font-size: 11px; color: #64748b; margin-top: 8px;">Soporte técnico</div>
+            </div>
+        </div>
+    </aside>
+
+    <main id="content">
+        <section id="inicio" class="content-section">
+            <h2>🏠 Introducción a Facturación SambaPOS</h2>
+            <p>Facturación SambaPOS es un sistema completo de facturación electrónica que te permite generar CFDI desde
+                tickets de POS
+                o de forma manual, administrar clientes y usuarios, y ofrecer un kiosko público para que tus clientes
+                generen sus propias facturas.</p>
+
+            <div class="callout tip">
+                <strong> Tip:</strong> Usa el buscador en la barra superior para encontrar rápidamente cualquier tema.
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/pantalla principal.png" alt="Pantalla principal" />
+                <div class="image-caption">Pantalla principal del sistema Facturación SambaPOS</div>
+            </div>
+
+            <h3>¿Qué puedes hacer?</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>Facturar desde tickets:</strong> Convierte ventas del POS en CFDI válidos</li>
+                <li><strong>Factura rápida:</strong> Crea facturas manuales sin necesidad de ticket</li>
+                <li><strong>Gestionar clientes:</strong> Mantén una base de datos de clientes con datos fiscales</li>
+                <li><strong>Kiosko público:</strong> Los clientes pueden auto-facturar con solo su RFC y folio</li>
+                <li><strong>Administración completa:</strong> Usuarios, permisos, configuración y reportes</li>
+            </ul>
+        </section>
+
+        <section id="login" class="content-section">
+            <h2> Iniciar Sesión</h2>
+            <p>Para acceder al sistema necesitas credenciales válidas. El administrador puede crear nuevos usuarios
+                desde el panel de administración.</p>
+
+            <div class="step-guide">
+                <h4>Pasos para iniciar sesión:</h4>
+                <ol class="step-list">
+                    <li>Abre tu navegador y ve a la URL del sistema (ej: http://192.168.1.100:3500)</li>
+                    <li>Ingresa tu nombre de usuario en el primer campo</li>
+                    <li>Escribe tu contraseña en el segundo campo</li>
+                    <li>Haz clic en "Iniciar Sesión" o presiona Enter</li>
+                    <li>Si los datos son correctos, serás redirigido al dashboard</li>
+                </ol>
+            </div>
+
+            <div class="callout warning">
+                <strong> Importante:</strong> Si olvidas tu contraseña, contacta al administrador para que la
+                restablezca.
+            </div>
+        </section>
+
+        <section id="dashboard" class="content-section">
+            <h2> Dashboard</h2>
+            <p>El dashboard es tu centro de control. Aquí puedes ver un resumen de la actividad reciente, estadísticas
+                importantes y acceder rápidamente a las funciones más utilizadas.</p>
+
+            <div class="image-demo">
+                <img src="imagenes/DASHBOARD 1.png" alt="Dashboard principal" />
+                <div class="image-caption">Vista principal del dashboard con métricas</div>
+            </div>
+
+            <h3>Elementos del Dashboard:</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>Tarjetas de métricas:</strong> Facturas del día, mes, tickets pendientes</li>
+                <li><strong>Gráficos:</strong> Tendencias de facturación y comparativas</li>
+                <li><strong>Accesos rápidos:</strong> Botones para crear facturas rápidas</li>
+                <li><strong>Actividad reciente:</strong> Últimas facturas generadas</li>
+            </ul>
+
+            <div class="image-demo">
+                <img src="imagenes/DHASBOARD 2.png" alt="Dashboard 2" />
+                <div class="image-caption">Panel de estadísticas detalladas</div>
+            </div>
+        </section>
+
+        <section id="tickets" class="content-section">
+            <h2> Gestión de Tickets</h2>
+            <p>Los tickets son las ventas registradas en tu punto de venta que aún no han sido convertidas a CFDI. Desde
+                esta sección puedes consultar, filtrar y convertir tickets en facturas.</p>
+
+            <div class="image-demo">
+                <img src="imagenes/pantalla de tickets.png" alt="Pantalla de tickets" />
+                <div class="image-caption">Lista de tickets disponibles para facturar</div>
+            </div>
+
+            <div class="step-guide">
+                <h4>Cómo consultar tickets:</h4>
+                <ol class="step-list">
+                    <li>Ve al menú "Tickets" en la barra lateral</li>
+                    <li>Usa los filtros de fecha para encontrar tickets específicos</li>
+                    <li>Revisa el estado: "Pendiente", "Facturado", "Expirado"</li>
+                    <li>Haz clic en un ticket para ver su detalle</li>
+                    <li>Usa el botón "Crear CFDI" para iniciar la facturación</li>
+                </ol>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/modal ver ticket.png" alt="Detalle de ticket" />
+                <div class="image-caption">Modal con el detalle completo del ticket</div>
+            </div>
+
+            <div class="callout info">
+                <strong>ℹ Nota:</strong> Los tickets tienen un tiempo de expiración configurado por el administrador.
+                Después de este tiempo no podrán ser facturados.
+            </div>
+        </section>
+
+        <section id="crear-cfdi" class="content-section">
+            <h2> Crear CFDI desde Ticket</h2>
+            <p>Este es el proceso principal de facturación. Convertirás un ticket del POS en un CFDI válido ante el SAT.
+            </p>
+
+            <div class="step-guide">
+                <h4>Proceso completo de facturación:</h4>
+                <ol class="step-list">
+                    <li><strong>Seleccionar ticket:</strong> Elige el ticket que deseas facturar</li>
+                    <li><strong>Buscar cliente:</strong> Localiza el cliente por RFC o nombre</li>
+                    <li><strong>Datos fiscales:</strong> Verifica que los datos estén completos</li>
+                    <li><strong>Revisar conceptos:</strong> Confirma productos y precios</li>
+                    <li><strong>Forma de pago:</strong> Selecciona efectivo, tarjeta, transferencia, etc.</li>
+                    <li><strong>Uso de CFDI:</strong> Elige el propósito fiscal de la factura</li>
+                    <li><strong>Generar:</strong> Envía a timbrar y espera la respuesta del PAC</li>
+                </ol>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/modal crear cfdi buscar o crear cliente.png" alt="Buscar cliente" />
+                <div class="image-caption">Modal para buscar o crear un nuevo cliente</div>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/MODAL CREAR CFDI CONFIGURACION FISCAL.png" alt="Configuración fiscal" />
+                <div class="image-caption">Configuración de datos fiscales del cliente</div>
+            </div>
+
+            <div class="callout tip">
+                <strong> Tip:</strong> Si el cliente no existe, puedes crearlo en el momento. Asegúrate de que el RFC
+                sea válido para evitar rechazos del SAT.
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/seleccionar forma de pago modal crear cfdi tickets.png" alt="Forma de pago" />
+                <div class="image-caption">Selección de forma de pago según catálogo SAT</div>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/MODAL CREAR CFDI CREANDO FACTURA.png" alt="Procesando" />
+                <div class="image-caption">Pantalla de procesamiento durante el timbrado</div>
+            </div>
+        </section>
+
+        <section id="factura-rapida" class="content-section">
+            <h2> Factura Rápida</h2>
+            <p>La factura rápida te permite crear CFDI manuales sin necesidad de un ticket del POS. Ideal para
+                servicios, ventas especiales o correcciones.</p>
+
+            <div class="step-guide">
+                <h4>Crear una factura rápida:</h4>
+                <ol class="step-list">
+                    <li>Ve a "Factura Rápida" en el menú principal</li>
+                    <li>Completa los datos del cliente (RFC, nombre, dirección)</li>
+                    <li>Agrega los conceptos uno por uno (descripción, cantidad, precio)</li>
+                    <li>Verifica que los totales sean correctos</li>
+                    <li>Selecciona forma de pago y uso de CFDI</li>
+                    <li>Haz clic en "Generar Factura"</li>
+                </ol>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/FACTURA RAPIDA SECCION DE CLIENTE.png" alt="Sección cliente" />
+                <div class="image-caption">Formulario de datos del cliente en factura rápida</div>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/FACTURA RAPIDA SECCION DE CONECPTOS.png" alt="Sección conceptos" />
+                <div class="image-caption">Agregar conceptos y calcular totales</div>
+            </div>
+
+            <div class="callout warning">
+                <strong> Importante:</strong> Asegúrate de que los precios incluyan o excluyan IVA según tu
+                configuración. El sistema calculará automáticamente los impuestos.
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/FACTURA RAPIDA GENERAR FACTURA EXITOSA.png" alt="Factura exitosa" />
+                <div class="image-caption">Confirmación de factura generada exitosamente</div>
+            </div>
+        </section>
+
+        <section id="facturas" class="content-section">
+            <h2> Consultar Facturas</h2>
+            <p>En esta sección puedes consultar todas las facturas generadas, filtrarlas por fecha, cliente o estado, y
+                realizar acciones como envío por email o descarga.</p>
+
+            <div class="image-demo">
+                <img src="imagenes/PANTALLA DE FACTURAS.png" alt="Lista de facturas" />
+                <div class="image-caption">Vista general de facturas con filtros y acciones</div>
+            </div>
+
+            <h3>Estados de las facturas:</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong> Pendiente:</strong> Creada pero no timbrada</li>
+                <li><strong> Timbrada:</strong> Válida con UUID del SAT</li>
+                <li><strong> Cancelada:</strong> Anulada ante el SAT</li>
+                <li><strong> Error:</strong> Falló el proceso de timbrado</li>
+            </ul>
+
+            <div class="image-demo">
+                <img src="imagenes/MODAL DE FVER FACTURA.png" alt="Ver factura" />
+                <div class="image-caption">Modal con el detalle completo de la factura</div>
+            </div>
+
+            <div class="callout tip">
+                <strong> Tip:</strong> Usa los filtros de fecha para encontrar facturas específicas más rápidamente.
+                También puedes buscar por RFC del cliente o folio.
+            </div>
+        </section>
+
+        <section id="clientes" class="content-section">
+            <h2> Gestión de Clientes</h2>
+            <p>Mantén una base de datos completa de tus clientes con todos sus datos fiscales. Esto agiliza el proceso
+                de facturación.</p>
+
+            <div class="image-demo">
+                <img src="imagenes/PANTLLA DE CLIENTES.png" alt="Lista de clientes" />
+                <div class="image-caption">Directorio completo de clientes registrados</div>
+            </div>
+
+            <div class="step-guide">
+                <h4>Agregar un nuevo cliente:</h4>
+                <ol class="step-list">
+                    <li>Haz clic en el botón "Nuevo Cliente"</li>
+                    <li>Ingresa el RFC (se validará automáticamente)</li>
+                    <li>Completa la razón social o nombre</li>
+                    <li>Agrega la dirección fiscal completa</li>
+                    <li>Incluye email para envío automático de facturas</li>
+                    <li>Guarda los cambios</li>
+                </ol>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/MODAL DE NUEVO CLIENTE.png" alt="Nuevo cliente" />
+                <div class="image-caption">Formulario para registrar un cliente nuevo</div>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/MODAL DE EDITAR CLIENTE.png" alt="Editar cliente" />
+                <div class="image-caption">Edición de datos de cliente existente</div>
+            </div>
+
+            <div class="callout info">
+                <strong>ℹ Nota:</strong> Los datos del cliente se pueden completar automáticamente consultando el RFC en
+                el servicio del SAT.
+            </div>
+        </section>
+
+        <section id="usuarios" class="content-section">
+            <h2> Administración de Usuarios</h2>
+            <p>Gestiona los usuarios que tienen acceso al sistema. Puedes crear, editar, eliminar usuarios y asignar
+                diferentes niveles de permisos.</p>
+
+            <div class="image-demo">
+                <img src="imagenes/PANTALLA DE USUARIOS.png" alt="Lista de usuarios" />
+                <div class="image-caption">Panel de administración de usuarios del sistema</div>
+            </div>
+
+            <h3>Tipos de usuario:</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong> Administrador:</strong> Acceso completo al sistema</li>
+                <li><strong> Operador:</strong> Puede facturar y consultar</li>
+                <li><strong> Consulta:</strong> Solo puede ver reportes</li>
+            </ul>
+
+            <div class="image-demo">
+                <img src="imagenes/MODAL DE NUEVO USUARIO.png" alt="Nuevo usuario" />
+                <div class="image-caption">Formulario para crear un usuario nuevo</div>
+            </div>
+
+            <div class="callout warning">
+                <strong> Seguridad:</strong> Asigna solo los permisos necesarios a cada usuario. Cambia las contraseñas
+                por defecto inmediatamente.
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/ELIMINAR USUARIO.png" alt="Eliminar usuario" />
+                <div class="image-caption">Confirmación antes de eliminar un usuario</div>
+            </div>
+        </section>
+
+        <section id="cancelar" class="content-section">
+            <h2> Cancelar Facturas</h2>
+            <p>Puedes cancelar facturas timbradas siguiendo el proceso oficial del SAT. Es importante seleccionar el
+                motivo correcto de cancelación.</p>
+
+            <div class="image-demo">
+                <img src="imagenes/MODAL DE CANCELAR FACTURA.png" alt="Cancelar factura" />
+                <div class="image-caption">Modal de cancelación con motivos del SAT</div>
+            </div>
+
+            <div class="step-guide">
+                <h4>Proceso de cancelación:</h4>
+                <ol class="step-list">
+                    <li>Localiza la factura timbrada que deseas cancelar</li>
+                    <li>Haz clic en el botón "Cancelar" de la factura</li>
+                    <li>Selecciona el motivo de cancelación según el catálogo SAT</li>
+                    <li>Si es necesario, relaciona con una factura de sustitución</li>
+                    <li>Confirma la cancelación</li>
+                    <li>Espera la confirmación del SAT (puede tomar unos minutos)</li>
+                </ol>
+            </div>
+
+            <h3>Motivos de cancelación más comunes:</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>01:</strong> Comprobante emitido con errores con relación</li>
+                <li><strong>02:</strong> Comprobante emitido con errores sin relación</li>
+                <li><strong>03:</strong> No se llevó a cabo la operación</li>
+                <li><strong>04:</strong> Operación nominativa relacionada en la factura global</li>
+            </ul>
+
+            <div class="callout warning">
+                <strong> Importante:</strong> No canceles facturas que ya fueron contabilizadas o reportadas en
+                declaraciones fiscales sin consultar a tu contador.
+            </div>
+        </section>
+
+        <section id="envio" class="content-section">
+            <h2> Envío por Email</h2>
+            <p>Envía automáticamente las facturas por correo electrónico a tus clientes. El sistema adjunta tanto el PDF
+                como el XML.</p>
+
+            <div class="image-demo">
+                <img src="imagenes/MODAL DE FACTURA POR EMAIL.png" alt="Enviar por email" />
+                <div class="image-caption">Formulario de envío de factura por correo electrónico</div>
+            </div>
+
+            <div class="step-guide">
+                <h4>Enviar factura por email:</h4>
+                <ol class="step-list">
+                    <li>Abre la factura que deseas enviar</li>
+                    <li>Haz clic en "Enviar por Email"</li>
+                    <li>Verifica el email del destinatario</li>
+                    <li>Puedes agregar emails adicionales separados por comas</li>
+                    <li>Personaliza el mensaje si es necesario</li>
+                    <li>Haz clic en "Enviar"</li>
+                </ol>
+            </div>
+
+            <div class="callout tip">
+                <strong> Tip:</strong> El sistema puede configurarse para enviar automáticamente todas las facturas al
+                email del cliente registrado.
+            </div>
+        </section>
+
+        <section id="descargas" class="content-section">
+            <h2> Descargar PDF y XML</h2>
+            <p>Descarga los archivos de las facturas en formato PDF (para impresión) y XML (para contabilidad y
+                declaraciones).</p>
+
+            <div class="step-guide">
+                <h4>Descargar archivos:</h4>
+                <ol class="step-list">
+                    <li>Localiza la factura en la lista de facturas</li>
+                    <li>Haz clic en "Ver" para abrir el detalle</li>
+                    <li>Selecciona "Descargar PDF" para la versión imprimible</li>
+                    <li>Selecciona "Descargar XML" para el archivo fiscal</li>
+                    <li>Los archivos se guardarán en tu carpeta de descargas</li>
+                </ol>
+            </div>
+
+            <div class="callout info">
+                <strong>ℹ Importante:</strong> Guarda siempre el archivo XML, es el que tiene validez fiscal ante el
+                SAT. El PDF es solo para presentación.
+            </div>
+        </section>
+
+        <section id="kiosko" class="content-section">
+            <h2> Kiosko de Auto-facturación</h2>
+            <p>El kiosko permite que tus clientes generen sus propias facturas sin necesidad de que intervengas. Solo
+                necesitan su RFC y el folio del ticket.</p>
+
+            <div class="callout tip">
+                <strong> URL del Kiosko:</strong> <a href="https://tinyurl.com/homerofacturacion"
+                    target="_blank">https://tinyurl.com/homerofacturacion</a>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/COMPARTIR URL DE KIOSKO.png" alt="Compartir URL" />
+                <div class="image-caption">Configuración para compartir la URL del kiosko</div>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/KIOSKO.png" alt="Pantalla kiosko" />
+                <div class="image-caption">Pantalla principal del kiosko para clientes</div>
+            </div>
+
+            <div class="step-guide">
+                <h4>Proceso del cliente en el kiosko:</h4>
+                <ol class="step-list">
+                    <li>El cliente ingresa a la URL del kiosko</li>
+                    <li>Captura su RFC sin guiones ni espacios</li>
+                    <li>Ingresa el folio o número del ticket</li>
+                    <li>El sistema valida que el ticket exista y no esté expirado</li>
+                    <li>Completa o verifica sus datos fiscales</li>
+                    <li>Confirma los datos y genera la factura</li>
+                    <li>Recibe la factura por email automáticamente</li>
+                </ol>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/GENERAR MI FACTURA.png" alt="Generar factura" />
+                <div class="image-caption">Botón final para generar la factura en el kiosko</div>
+            </div>
+
+            <div class="image-demo">
+                <img src="imagenes/TICKET ENCONTRADO KIOSKO.png" alt="Ticket encontrado" />
+                <div class="image-caption">Confirmación de ticket válido en el kiosko</div>
+            </div>
+
+            <div class="callout info">
+                <strong>ℹ Ventajas del kiosko:</strong> Reduce la carga de trabajo del personal, disponible 24/7,
+                cliente auto-gestiona su factura, menos errores de captura.
+            </div>
+        </section>
+
+        <section id="problemas" class="content-section">
+            <h2> Solución de Problemas</h2>
+            <p>Aquí encontrarás las soluciones a los problemas más comunes que pueden presentarse durante el uso del
+                sistema.</p>
+
+            <h3>Problemas de acceso:</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>No puedo iniciar sesión:</strong> Verifica usuario/contraseña, contacta al administrador
+                </li>
+                <li><strong>La página no carga:</strong> Revisa conexión a internet, verifica que el servidor esté
+                    funcionando</li>
+                <li><strong>Sesión expirada:</strong> Vuelve a iniciar sesión, el sistema cierra sesiones inactivas</li>
+            </ul>
+
+            <h3>Problemas de facturación:</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>Error 401 al timbrar:</strong> Revisa credenciales del PAC en configuración</li>
+                <li><strong>RFC inválido:</strong> Verifica que el RFC esté bien escrito y sea válido ante SAT</li>
+                <li><strong>Ticket no aparece:</strong> Revisa que no esté expirado o ya facturado</li>
+                <li><strong>PDF en blanco:</strong> Verifica configuración de logo y datos fiscales</li>
+            </ul>
+
+            <h3>Problemas del kiosko:</h3>
+            <ul style="margin-left: 20px; margin-bottom: 20px;">
+                <li><strong>Ticket no encontrado:</strong> Verifica folio, puede estar expirado</li>
+                <li><strong>RFC no válido:</strong> Cliente debe ingresar RFC sin guiones ni espacios</li>
+                <li><strong>No llega email:</strong> Revisar bandeja de spam, verificar email correcto</li>
+            </ul>
+
+            <div class="callout warning">
+                <strong> Si el problema persiste:</strong> Contacta al soporte técnico o revisa los logs del sistema
+                para obtener más información detallada del error.
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('expanded');
+        }
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        const searchClear = document.getElementById('searchClear');
+        const sections = document.querySelectorAll('.content-section');
+
+        function clearSearch() {
+            searchInput.value = '';
+            searchResults.style.display = 'none';
+            searchClear.style.display = 'none';
+            sections.forEach(section => {
+                section.classList.remove('filter-hidden');
+                // Remover highlights
+                const highlights = section.querySelectorAll('.search-highlight');
+                highlights.forEach(highlight => {
+                    highlight.outerHTML = highlight.innerHTML;
+                });
+            });
+        }
+
+        function highlightText(text, query) {
+            if (!query) return text;
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<span class="search-highlight">$1</span>');
+        }
+
+        function performSearch(query) {
+            const results = [];
+
+            sections.forEach(section => {
+                const title = section.querySelector('h2')?.textContent || '';
+                const content = section.textContent.toLowerCase();
+                const titleLower = title.toLowerCase();
+
+                if (titleLower.includes(query) || content.includes(query)) {
+                    // Crear preview del contenido
+                    const words = section.textContent.split(' ');
+                    const queryIndex = words.findIndex(word =>
+                        word.toLowerCase().includes(query)
+                    );
+
+                    let preview = '';
+                    if (queryIndex !== -1) {
+                        const start = Math.max(0, queryIndex - 5);
+                        const end = Math.min(words.length, queryIndex + 10);
+                        preview = words.slice(start, end).join(' ');
+                        if (start > 0) preview = '...' + preview;
+                        if (end < words.length) preview = preview + '...';
+                    } else {
+                        preview = words.slice(0, 15).join(' ') + '...';
+                    }
+
+                    results.push({
+                        id: section.id,
+                        title: title,
+                        preview: preview,
+                        relevance: titleLower.includes(query) ? 2 : 1
+                    });
+                }
+            });
+
+            // Ordenar por relevancia
+            results.sort((a, b) => b.relevance - a.relevance);
+            return results.slice(0, 8); // Máximo 8 resultados
+        }
+
+        function displaySearchResults(results, query) {
+            if (results.length === 0) {
+                searchResults.innerHTML = '<div class="search-result-item"><div class="search-result-title">No se encontraron resultados</div></div>';
+            } else {
+                searchResults.innerHTML = results.map(result => `
+                    <div class="search-result-item" onclick="goToSection('${result.id}')">
+                        <div class="search-result-title">${highlightText(result.title, query)}</div>
+                        <div class="search-result-preview">${highlightText(result.preview, query)}</div>
+                    </div>
+                `).join('');
+            }
+            searchResults.style.display = 'block';
+        }
+
+        function goToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+                searchResults.style.display = 'none';
+
+                // Highlight temporalmente la sección
+                section.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
+                setTimeout(() => {
+                    section.style.backgroundColor = '';
+                }, 2000);
+            }
+        }
+
+        searchInput.addEventListener('input', function (e) {
+            const query = e.target.value.toLowerCase().trim();
+
+            if (query.length === 0) {
+                clearSearch();
+                return;
+            }
+
+            searchClear.style.display = 'block';
+
+            if (query.length >= 2) {
+                const results = performSearch(query);
+                displaySearchResults(results, query);
+            } else {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // Ocultar resultados al hacer click fuera
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.search-container')) {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // Mostrar resultados al hacer focus si hay query
+        searchInput.addEventListener('focus', function () {
+            const query = this.value.toLowerCase().trim();
+            if (query.length >= 2) {
+                const results = performSearch(query);
+                displaySearchResults(results, query);
+            }
+        });
+
+        // Navigation active states
+        const navLinks = document.querySelectorAll('nav a');
+
+        function updateActiveLink() {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (window.pageYOffset >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveLink);
+        window.addEventListener('load', updateActiveLink);
+
+        // Smooth scrolling for navigation links
+        navLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+                if (targetSection) {
+                    targetSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
